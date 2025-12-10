@@ -1,0 +1,45 @@
+<header class="bg-gradient-to-r from-amber-100 to-stone-100 border-b-2 border-amber-300 shadow-md">
+  <nav class="container mx-auto px-6 py-5 flex items-center justify-between">
+    <!-- Logo -->
+    <div class="flex items-center gap-3 cursor-pointer transition duration-300 hover:scale-105" (click)="navigateHome()">
+      <div>
+        <h1 class="text-3xl font-serif font-bold text-amber-900">Biblio Chic</h1>
+        <p class="text-xs font-sans text-stone-600 italic">Votre bibliothèque élégante</p>
+      </div>
+    </div>
+
+    <!-- Navigation Menu -->
+    <div class="flex items-center gap-6">
+      <a routerLink="/" 
+         routerLinkActive="bg-amber-700 !text-white shadow-md [&:hover]:bg-amber-700 [&:hover]:text-white"
+         [routerLinkActiveOptions]="{exact: true}"
+         class="font-sans text-stone-700 hover:bg-stone-100 hover:text-amber-700 transition-colors duration-300 font-medium px-4 py-2 rounded-lg">
+        Accueil
+      </a>
+      <a routerLink="/list" 
+         routerLinkActive="bg-amber-700 !text-white shadow-md [&:hover]:bg-amber-700 [&:hover]:text-white"
+         class="font-sans text-stone-700 hover:bg-stone-100 hover:text-amber-700 transition-colors duration-300 font-medium px-4 py-2 rounded-lg">
+        Catalogue
+      </a>
+      <a routerLink="/add" 
+         routerLinkActive="bg-amber-700 !text-white shadow-md [&:hover]:bg-amber-700 [&:hover]:text-white"
+         class="font-sans text-stone-700 hover:bg-stone-100 hover:text-amber-700 transition-colors duration-300 font-semibold px-4 py-2 rounded-lg">
+        Ajouter
+      </a>
+      <a routerLink="/borrowed" 
+         routerLinkActive="bg-amber-700 !text-white shadow-md [&:hover]:bg-amber-700 [&:hover]:text-white"
+         class="font-sans text-stone-700 hover:bg-stone-100 hover:text-amber-700 transition-colors duration-300 font-medium px-4 py-2 rounded-lg">
+        Emprunts
+      </a>
+      <a routerLink="/favorites" 
+         routerLinkActive="bg-amber-700 !text-white shadow-md [&:hover]:bg-amber-700 [&:hover]:text-white"
+         class="font-sans text-stone-700 hover:bg-stone-100 hover:text-amber-700 transition-colors duration-300 font-medium px-4 py-2 rounded-lg relative">
+        Favoris
+        <span *ngIf="favoriteCount > 0" 
+              class="absolute -top-1 -right-1 bg-red-600 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center shadow-md">
+          {{ favoriteCount }}
+        </span>
+      </a>
+    </div>
+  </nav>
+</header>

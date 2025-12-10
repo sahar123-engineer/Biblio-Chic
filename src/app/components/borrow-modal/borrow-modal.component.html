@@ -1,0 +1,89 @@
+<!-- Modal Overlay -->
+<div 
+  *ngIf="isVisible"
+  class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+  (click)="onCancel()"
+>
+  <!-- Modal Content -->
+  <div 
+    class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 border-2 border-amber-300"
+    (click)="$event.stopPropagation()"
+  >
+    <!-- Header -->
+    <div class="mb-6 text-center">
+      <h2 class="text-3xl font-serif font-bold text-amber-900 mb-2">Emprunter ce livre</h2>
+      <p class="text-stone-600 font-sans">Veuillez renseigner les informations de l'emprunteur</p>
+    </div>
+
+    <!-- Form -->
+    <form (ngSubmit)="onConfirm()" class="space-y-5">
+      <!-- Nom -->
+      <div>
+        <label for="name" class="block text-sm font-semibold text-amber-900 mb-2 font-sans">
+          Nom complet <span class="text-red-600">*</span>
+        </label>
+        <input
+          type="text"
+          id="name"
+          [(ngModel)]="borrower.name"
+          name="name"
+          required
+          placeholder="Ex: Jean Dupont"
+          class="w-full px-4 py-3 border-2 border-amber-200 rounded-lg focus:border-amber-600 focus:outline-none transition-colors font-sans"
+        />
+      </div>
+
+      <!-- Email -->
+      <div>
+        <label for="email" class="block text-sm font-semibold text-amber-900 mb-2 font-sans">
+          Email <span class="text-red-600">*</span>
+        </label>
+        <input
+          type="email"
+          id="email"
+          [(ngModel)]="borrower.email"
+          name="email"
+          required
+          placeholder="Ex: jean.dupont@email.com"
+          class="w-full px-4 py-3 border-2 border-amber-200 rounded-lg focus:border-amber-600 focus:outline-none transition-colors font-sans"
+        />
+      </div>
+
+      <!-- Téléphone -->
+      <div>
+        <label for="phone" class="block text-sm font-semibold text-amber-900 mb-2 font-sans">
+          Téléphone <span class="text-red-600">*</span>
+        </label>
+        <input
+          type="tel"
+          id="phone"
+          [(ngModel)]="borrower.phone"
+          name="phone"
+          required
+          placeholder="Ex: 06 12 34 56 78"
+          class="w-full px-4 py-3 border-2 border-amber-200 rounded-lg focus:border-amber-600 focus:outline-none transition-colors font-sans"
+        />
+      </div>
+
+      <!-- Buttons -->
+      <div class="flex gap-4 pt-4">
+        <button
+          type="button"
+          (click)="onCancel()"
+          class="flex-1 px-6 py-3 bg-stone-200 text-stone-700 rounded-lg hover:bg-stone-300 transition-colors font-sans font-semibold"
+        >
+          Annuler
+        </button>
+        <button
+          type="submit"
+          [disabled]="!isFormValid()"
+          [class.opacity-50]="!isFormValid()"
+          [class.cursor-not-allowed]="!isFormValid()"
+          class="flex-1 px-6 py-3 bg-amber-700 text-white rounded-lg hover:bg-amber-800 transition-colors font-sans font-semibold shadow-md disabled:hover:bg-amber-700"
+        >
+          Confirmer
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

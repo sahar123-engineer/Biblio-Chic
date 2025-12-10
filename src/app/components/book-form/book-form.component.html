@@ -1,0 +1,266 @@
+<div class="container mx-auto px-6 py-10">
+  <!-- Header -->
+  <div class="mb-10 text-center">
+    <h1 class="text-5xl font-serif font-bold text-amber-900 mb-3">
+      {{ isEditMode ? 'Modifier le livre' : 'Ajouter un nouveau livre' }}
+    </h1>
+    <p class="font-sans text-stone-600 text-lg">Complétez le formulaire ci-dessous</p>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div *ngIf="isLoading && isEditMode" class="flex justify-center items-center min-h-96">
+    <div class="animate-spin rounded-full h-16 w-16 border-4 border-amber-200 border-t-amber-700"></div>
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="submitError" class="bg-red-100 border-2 border-red-500 text-red-700 px-6 py-4 rounded-xl mb-8 font-sans">
+    {{ submitError }}
+  </div>
+
+  <!-- Success Message -->
+  <div *ngIf="submitSuccess" class="bg-green-100 border-2 border-green-500 text-green-700 px-6 py-4 rounded-xl mb-8 font-sans">
+    ✅ {{ submitSuccess }}
+  </div>
+
+  <!-- Form -->
+  <div *ngIf="!isLoading" class="max-w-5xl mx-auto">
+    <div class="bg-white rounded-2xl shadow-2xl overflow-hidden border border-amber-200">
+      <form [formGroup]="bookForm" (ngSubmit)="submitForm()" class="p-10">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+          <!-- Left Column - Form Fields -->
+          <div>
+            <!-- Title -->
+            <div class="mb-6">
+              <label class="block text-sm font-sans font-bold text-stone-700 mb-2">
+                Titre du livre *
+              </label>
+              <input 
+                type="text" 
+                formControlName="title"
+                placeholder="Ex: Les Misérables"
+                class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-amber-700 transition-colors font-sans"
+                [class.border-red-500]="hasError('title')"
+                [class.border-amber-200]="!hasError('title')"
+              />
+              <p *ngIf="hasError('title')" class="text-red-600 font-sans text-sm mt-1">
+                {{ getFieldError('title') }}
+              </p>
+            </div>
+
+            <!-- Author -->
+            <div class="mb-6">
+              <label class="block text-sm font-sans font-bold text-stone-700 mb-2">
+                Auteur *
+              </label>
+              <input 
+                type="text" 
+                formControlName="author"
+                placeholder="Ex: Victor Hugo"
+                class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-amber-700 transition-colors font-sans"
+                [class.border-red-500]="hasError('author')"
+                [class.border-amber-200]="!hasError('author')"
+              />
+              <p *ngIf="hasError('author')" class="text-red-600 font-sans text-sm mt-1">
+                {{ getFieldError('author') }}
+              </p>
+            </div>
+
+            <!-- Genre -->
+            <div class="mb-6">
+              <label class="block text-sm font-sans font-bold text-stone-700 mb-2">
+                Genre *
+              </label>
+              <select 
+                formControlName="genre"
+                class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-amber-700 transition-colors font-sans"
+                [class.border-red-500]="hasError('genre')"
+                [class.border-amber-200]="!hasError('genre')"
+              >
+                <option value="">Sélectionnez un genre</option>
+                <option value="Fiction">Fiction</option>
+                <option value="Science-Fiction">Science-Fiction</option>
+                <option value="Fantaisie">Fantaisie</option>
+                <option value="Mystère">Mystère</option>
+                <option value="Romance">Romance</option>
+                <option value="Thriller">Thriller</option>
+                <option value="Historique">Historique</option>
+                <option value="Biographie">Biographie</option>
+                <option value="Éducatif">Éducatif</option>
+              </select>
+              <p *ngIf="hasError('genre')" class="text-red-600 font-sans text-sm mt-1">
+                {{ getFieldError('genre') }}
+              </p>
+            </div>
+
+            <!-- ISBN -->
+            <div class="mb-6">
+              <label class="block text-sm font-sans font-bold text-stone-700 mb-2">
+                ISBN (10 ou 13 chiffres) *
+              </label>
+              <input 
+                type="text" 
+                formControlName="isbn"
+                placeholder="Ex: 9780451524934"
+                class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-amber-700 transition-colors font-mono"
+                [class.border-red-500]="hasError('isbn')"
+                [class.border-amber-200]="!hasError('isbn')"
+              />
+              <p *ngIf="hasError('isbn')" class="text-red-600 font-sans text-sm mt-1">
+                {{ getFieldError('isbn') }}
+              </p>
+            </div>
+
+            <!-- Publication Year -->
+            <div class="mb-6">
+              <label class="block text-sm font-sans font-bold text-stone-700 mb-2">
+                Année de publication *
+              </label>
+              <input 
+                type="number" 
+                formControlName="publicationYear"
+                placeholder="Ex: 1862"
+                class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-amber-700 transition-colors font-sans"
+                [class.border-red-500]="hasError('publicationYear')"
+                [class.border-amber-200]="!hasError('publicationYear')"
+              />
+              <p *ngIf="hasError('publicationYear')" class="text-red-600 font-sans text-sm mt-1">
+                {{ getFieldError('publicationYear') }}
+              </p>
+            </div>
+
+            <!-- Page Count -->
+            <div class="mb-6">
+              <label class="block text-sm font-sans font-bold text-stone-700 mb-2">
+                Nombre de pages *
+              </label>
+              <input 
+                type="number" 
+                formControlName="pageCount"
+                placeholder="Ex: 655"
+                class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-amber-700 transition-colors font-sans"
+                [class.border-red-500]="hasError('pageCount')"
+                [class.border-amber-200]="!hasError('pageCount')"
+              />
+              <p *ngIf="hasError('pageCount')" class="text-red-600 font-sans text-sm mt-1">
+                {{ getFieldError('pageCount') }}
+              </p>
+            </div>
+
+            <!-- Rating -->
+            <div class="mb-6">
+              <label class="block text-sm font-sans font-bold text-stone-700 mb-2">
+                Note (0-5) *
+              </label>
+              <input 
+                type="number" 
+                step="0.5"
+                formControlName="rating"
+                placeholder="Ex: 4.5"
+                min="0"
+                max="5"
+                class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-amber-700 transition-colors font-sans"
+                [class.border-red-500]="hasError('rating')"
+                [class.border-amber-200]="!hasError('rating')"
+              />
+              <p *ngIf="hasError('rating')" class="text-red-600 font-sans text-sm mt-1">
+                {{ getFieldError('rating') }}
+              </p>
+            </div>
+
+            <!-- Popularity -->
+            <div class="mb-6">
+              <label class="block text-sm font-sans font-bold text-stone-700 mb-2">
+                Popularité (1-10) *
+              </label>
+              <div class="flex items-center gap-4">
+                <input 
+                  type="range" 
+                  formControlName="popularity"
+                  min="1"
+                  max="10"
+                  class="flex-1 accent-amber-700"
+                />
+                <span class="text-3xl font-serif font-bold text-amber-700 w-12">{{ bookForm.get('popularity')?.value }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column - Description & Image -->
+          <div>
+            <!-- Description -->
+            <div class="mb-6">
+              <label class="block text-sm font-sans font-bold text-stone-700 mb-2">
+                Description *
+              </label>
+              <textarea 
+                formControlName="description"
+                placeholder="Description du livre..."
+                rows="8"
+                class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-amber-700 transition-colors resize-none font-sans"
+                [class.border-red-500]="hasError('description')"
+                [class.border-amber-200]="!hasError('description')"
+              ></textarea>
+              <p *ngIf="hasError('description')" class="text-red-600 font-sans text-sm mt-1">
+                {{ getFieldError('description') }}
+              </p>
+            </div>
+
+            <!-- Cover Image URL -->
+            <div class="mb-6">
+              <label class="block text-sm font-sans font-bold text-stone-700 mb-2">
+                URL de la couverture *
+              </label>
+              <input 
+                type="url" 
+                formControlName="coverImage"
+                placeholder="https://example.com/cover.jpg"
+                (change)="onImageUrlChange()"
+                class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-amber-700 transition-colors font-sans"
+                [class.border-red-500]="hasError('coverImage')"
+                [class.border-amber-200]="!hasError('coverImage')"
+              />
+              <p *ngIf="hasError('coverImage')" class="text-red-600 font-sans text-sm mt-1">
+                {{ getFieldError('coverImage') }}
+              </p>
+            </div>
+
+            <!-- Image Preview -->
+            <div class="mb-6">
+              <label class="block text-sm font-sans font-bold text-stone-700 mb-2">
+                Aperçu de la couverture
+              </label>
+              <div class="border-2 border-amber-200 rounded-xl overflow-hidden bg-amber-50 p-4">
+                <img 
+                  [src]="getImagePreview()" 
+                  alt="Preview"
+                  class="w-full h-auto max-h-96 object-cover rounded-lg shadow-md"
+                  (error)="$event.target.src='https://via.placeholder.com/200x300?text=Invalid+URL'"
+                />
+              </div>
+            </div>
+            
+          </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="mt-10 pt-8 border-t-2 border-amber-200 flex gap-6">
+          <button 
+            type="submit"
+            [disabled]="!bookForm.valid || isLoading"
+            class="flex-1 bg-amber-700 hover:bg-amber-800 disabled:bg-stone-400 text-white font-sans font-bold py-4 px-6 rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl"
+          >
+            {{ isEditMode ? 'Modifier' : 'Créer' }}
+          </button>
+          
+          <button 
+            type="button"
+            (click)="cancel()"
+            class="flex-1 bg-stone-400 hover:bg-stone-500 text-white font-sans font-bold py-4 px-6 rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl"
+          >
+            Annuler
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

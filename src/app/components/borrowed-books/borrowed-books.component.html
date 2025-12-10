@@ -1,0 +1,100 @@
+<div class="container mx-auto px-6 py-10">
+  <!-- Header -->
+  <div class="mb-10 text-center">
+    <h1 class="text-5xl font-serif font-bold text-amber-900 mb-3">Livres Empruntés</h1>
+    <div class="flex gap-6 justify-center items-center">
+      <p class="font-sans text-stone-600 text-lg">
+        Total: <span class="font-bold text-amber-800">{{ borrowedBooks.length }}</span> livre{{ borrowedBooks.length !== 1 ? 's' : '' }}
+      </p>
+      <p *ngIf="getOverdueCount() > 0" class="font-sans text-red-700 font-bold text-lg bg-red-50 px-4 py-2 rounded-lg border border-red-300">
+        ⚠️ {{ getOverdueCount() }} livre{{ getOverdueCount() !== 1 ? 's' : '' }} en retard!
+      </p>
+    </div>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div *ngIf="isLoading" class="flex justify-center items-center min-h-96">
+    <div class="animate-spin rounded-full h-16 w-16 border-4 border-amber-200 border-t-amber-700"></div>
+  </div>
+
+  <!-- Borrowed Books Table View -->
+  <div *ngIf="!isLoading && borrowedBooks.length > 0" class="bg-white rounded-2xl shadow-xl overflow-hidden mb-10 border border-amber-200">
+    <table class="w-full">
+      <thead class="bg-gradient-to-r from-amber-700 to-stone-700 text-white">
+        <tr>
+          <th class="px-6 py-4 text-left font-serif font-bold text-lg">Titre</th>
+          <th class="px-6 py-4 text-left font-serif font-bold text-lg">Auteur</th>
+          <th class="px-6 py-4 text-left font-serif font-bold text-lg">Emprunteur</th>
+          <th class="px-6 py-4 text-left font-serif font-bold text-lg">Contact</th>
+          <th class="px-6 py-4 text-left font-serif font-bold text-lg">Emprunté le</th>
+          <th class="px-6 py-4 text-left font-serif font-bold text-lg">À retourner le</th>
+          <th class="px-6 py-4 text-center font-serif font-bold text-lg">Jours restants</th>
+          <th class="px-6 py-4 text-center font-serif font-bold text-lg">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-amber-100">
+        <tr *ngFor="let book of borrowedBooks" class="hover:bg-amber-50 transition-colors duration-200">
+          <td class="px-6 py-4 font-serif font-semibold text-stone-800">{{ book.title }}</td>
+          <td class="px-6 py-4 font-sans text-amber-700">{{ book.author }}</td>
+          <td class="px-6 py-4 font-sans text-stone-800 font-semibold">
+            {{ book.borrowerName || 'Non renseigné' }}
+          </td>
+          <td class="px-6 py-4 font-sans text-stone-600 text-sm">
+            <div *ngIf="book.borrowerEmail">{{ book.borrowerEmail }}</div>
+            <div *ngIf="book.borrowerPhone">{{ book.borrowerPhone }}</div>
+            <div *ngIf="!book.borrowerEmail && !book.borrowerPhone" class="text-stone-400">Non renseigné</div>
+          </td>
+          <td class="px-6 py-4 font-sans text-stone-600">{{ book.borrowDate | date: 'dd/MM/yyyy' }}</td>
+          <td class="px-6 py-4 font-sans font-bold" [ngClass]="getStatusColor(book.returnDate!)">
+            {{ book.returnDate | date: 'dd/MM/yyyy' }}
+          </td>
+          <td class="px-6 py-4 text-center" [ngClass]="getStatusColor(book.returnDate!)">
+            <span class="font-bold text-2xl">
+              {{ getDaysRemaining(book.returnDate!) }}
+            </span>
+            <div class="text-xs font-sans">
+              {{ getDaysRemaining(book.returnDate!) > 0 ? 'jours' : 'en retard!' }}
+            </div>
+          </td>
+          <td class="px-6 py-4 text-center">
+            <button 
+              (click)="toggleBorrow({ bookId: book.id! })"
+              class="bg-amber-700 hover:bg-amber-800 text-white font-sans px-5 py-2 rounded-lg transition-all duration-300 font-semibold shadow-md hover:shadow-lg"
+            >
+              Retourner
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Card View -->
+  <div *ngIf="!isLoading && borrowedBooks.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+    <app-book-card 
+      *ngFor="let book of borrowedBooks"
+      [book]="book"
+      (delete)="deleteBook($event)"
+      (borrow)="toggleBorrow($event)"
+    ></app-book-card>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!isLoading && borrowedBooks.length === 0" class="bg-white rounded-2xl shadow-xl p-16 text-center border border-amber-200">
+    <div class="text-7xl mb-6">😊</div>
+    <h2 class="text-3xl font-serif font-bold text-amber-900 mb-4">Aucun emprunt actuellement</h2>
+    <p class="font-sans text-stone-600 text-lg mb-8">Vous n'avez emprunté aucun livre pour le moment. Explorez notre collection!</p>
+    <button 
+      routerLink="/list"
+      class="bg-amber-700 text-white px-8 py-4 rounded-xl hover:bg-amber-800 transition-all duration-300 font-sans font-semibold text-lg shadow-lg hover:shadow-xl"
+    >
+      Voir tous les livres
+    </button>
+  </div>
+
+  <!-- Overdue Books Alert -->
+  <div *ngIf="!isLoading && getOverdueCount() > 0" class="fixed bottom-6 right-6 bg-red-600 text-white p-6 rounded-2xl shadow-2xl border-2 border-red-800 animate-pulse">
+    <div class="font-serif font-bold mb-2 text-xl">⚠️ Livres en retard!</div>
+    <p class="font-sans">Vous avez {{ getOverdueCount() }} livre{{ getOverdueCount() !== 1 ? 's' : '' }} à retourner d'urgence.</p>
+  </div>
+</div>

@@ -1,0 +1,150 @@
+<div class="container mx-auto px-6 py-10">
+  <!-- Loading Spinner -->
+  <div *ngIf="isLoading" class="flex justify-center items-center min-h-screen">
+    <div class="animate-spin rounded-full h-16 w-16 border-4 border-amber-200 border-t-amber-700"></div>
+  </div>
+
+  <!-- Book Detail -->
+  <div *ngIf="!isLoading && book" class="max-w-5xl mx-auto">
+    <!-- Back Button -->
+    <button 
+      routerLink="/list"
+      class="mb-8 text-amber-700 hover:text-amber-900 font-sans font-semibold flex items-center gap-2 text-lg transition-colors duration-300"
+    >
+      ← Retour à la liste
+    </button>
+
+    <!-- Main Content -->
+    <div class="bg-white rounded-2xl shadow-2xl overflow-hidden border border-amber-200" [appHighlightPopular]="book.popularity">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-10 p-10">
+        <!-- Book Image -->
+        <div class="md:col-span-1">
+          <div class="sticky top-8">
+            <div class="rounded-xl overflow-hidden shadow-xl mb-6 border-2 border-amber-300">
+              <img 
+                [src]="book.coverImage" 
+                [alt]="book.title"
+                class="w-full h-auto object-cover"
+                (error)="$event.target.src='https://via.placeholder.com/300x400?text=No+Image'"
+              />
+            </div>
+
+            <!-- Badges -->
+            <div class="flex gap-3 mb-4">
+              <div *ngIf="book.popularity >= 7" class="flex-1 bg-amber-400 text-amber-900 px-4 py-3 rounded-xl text-center font-bold text-sm border-2 border-amber-600">
+                ⭐ Populaire
+              </div>
+              <div [ngClass]="getPopularityColor()" class="flex-1 text-white px-4 py-3 rounded-xl text-center font-bold text-sm shadow-lg">
+                Popularité: {{ book.popularity }}/10
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Book Info -->
+        <div class="md:col-span-2">
+          <!-- Title -->
+          <h1 class="text-5xl font-serif font-bold text-stone-900 mb-3 leading-tight">{{ book.title }}</h1>
+
+          <!-- Author -->
+          <p class="text-2xl font-sans text-amber-700 font-semibold mb-6">Par {{ book.author }}</p>
+
+          <!-- Genre and Year -->
+          <div class="flex gap-4 mb-8 flex-wrap">
+            <span class="bg-amber-100 text-amber-800 px-4 py-2 rounded-full font-sans font-semibold border border-amber-300">
+              {{ book.genre }}
+            </span>
+            <span class="bg-stone-100 text-stone-800 px-4 py-2 rounded-full font-sans font-semibold border border-stone-300">
+              📅 {{ book.publicationYear }}
+            </span>
+          </div>
+
+          <!-- Rating -->
+          <div class="mb-8">
+            <div class="text-3xl font-serif font-bold text-stone-900 mb-2">
+              Note: {{ book.rating }}/5 {{ getStars() }}
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="mb-10">
+            <h2 class="text-2xl font-serif font-bold text-stone-900 mb-4">📖 Description</h2>
+            <p class="font-sans text-stone-700 leading-relaxed text-lg">{{ book.description }}</p>
+          </div>
+
+          <!-- Details -->
+          <div class="grid grid-cols-2 gap-6 mb-10 bg-amber-50 p-6 rounded-xl border border-amber-200">
+            <div>
+              <p class="text-sm font-sans text-stone-600 mb-1">ISBN</p>
+              <p class="font-mono font-bold text-stone-900 text-lg">{{ book.isbn }}</p>
+            </div>
+            <div>
+              <p class="text-sm font-sans text-stone-600 mb-1">Nombre de pages</p>
+              <p class="font-sans font-bold text-stone-900 text-xl">{{ book.pageCount }} pages</p>
+            </div>
+          </div>
+
+          <!-- Borrow Status -->
+          <div class="mb-10 p-6 rounded-xl" [ngClass]="book.borrowed ? 'bg-red-50 border-2 border-red-400' : 'bg-green-50 border-2 border-green-400'">
+            <div class="font-sans font-bold text-xl mb-3" [ngClass]="book.borrowed ? 'text-red-700' : 'text-green-700'">
+              {{ book.borrowed | borrowStatus }}
+            </div>
+            <div *ngIf="book.borrowed && book.returnDate" [ngClass]="getBorrowColor()">
+              <p class="font-sans font-semibold mb-2 text-lg">📅 Date de retour: {{ book.returnDate | date: 'dd/MM/yyyy' }}</p>
+              <p class="font-sans text-base" [ngClass]="borrowDaysRemaining <= 0 ? 'text-red-700 font-bold' : ''">
+                {{ borrowDaysRemaining > 0 ? borrowDaysRemaining + ' jours restants' : 'Retour en retard!' }}
+              </p>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex gap-4 flex-wrap">
+            <button 
+              (click)="toggleBorrow()"
+              [ngClass]="book.borrowed ? 'bg-orange-600 hover:bg-orange-700' : 'bg-green-600 hover:bg-green-700'"
+              class="flex-1 text-white py-4 px-6 rounded-xl transition-all duration-300 font-sans font-bold text-lg shadow-lg hover:shadow-xl"
+            >
+              {{ book.borrowed ? 'Retourner le livre' : 'Emprunter' }}
+            </button>
+
+            <button 
+              (click)="toggleFavorite()"
+              [ngClass]="isFavorite ? 'bg-red-500 hover:bg-red-600 scale-110 text-white' : 'bg-stone-300 hover:bg-stone-400 text-stone-700'"
+              class="px-6 py-4 rounded-xl text-lg transition-all duration-300 shadow-lg hover:shadow-xl font-sans font-semibold"
+              [title]="isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+            >
+              {{ isFavorite ? '♥ Favori' : '♡ Ajouter' }}
+            </button>
+
+            <button 
+              (click)="editBook()"
+              class="flex-1 bg-amber-500 hover:bg-amber-600 text-white py-4 px-6 rounded-xl transition-all duration-300 font-sans font-bold text-lg shadow-lg hover:shadow-xl"
+            >
+              Modifier
+            </button>
+
+            <button 
+              (click)="deleteBook()"
+              class="flex-1 bg-red-600 hover:bg-red-700 text-white py-4 px-6 rounded-xl transition-all duration-300 font-sans font-bold text-lg shadow-lg hover:shadow-xl"
+            >
+              Supprimer
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Not Found -->
+  <div *ngIf="!isLoading && !book" class="bg-white rounded-2xl shadow-xl p-16 text-center border border-amber-200">
+    <div class="text-7xl mb-6">😕</div>
+    <h2 class="text-3xl font-serif font-bold text-amber-900 mb-4">Livre non trouvé</h2>
+    <p class="font-sans text-stone-600 text-lg mb-8">Le livre que vous recherchez n'existe pas ou a été supprimé.</p>
+    <button 
+      routerLink="/list"
+      class="bg-amber-700 text-white px-8 py-4 rounded-xl hover:bg-amber-800 transition-all duration-300 font-sans font-semibold text-lg shadow-lg hover:shadow-xl"
+    >
+      ← Retour à la liste
+    </button>
+  </div>
+</div>
